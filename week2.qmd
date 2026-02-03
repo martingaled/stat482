@@ -1,0 +1,60 @@
+## 
+```{r setup}
+
+library(ggplot2)
+library(tidyr)
+library(dplyr)
+library(patchwork)
+set.seed(123)
+s = 5000
+
+n = 20; p = 0.35; y_bin = rbinom(s, n, p)
+
+lambda = 4.5; y_pois = rpois(s, lambda)
+
+(df_discrete <- data.frame(Binomial = y_bin, Poisson = y_pois)%>% pivot_longer(cols = everything(), names_to = "Distribution", values_to = "y"))
+
+(p_discrete <- ggplot(df_discrete, aes(x = y, fill = Distribution)) +
+    geom_histogram(binwidth = 1, color = "white", alpha = 0.8))
+
+S <- 1000
+
+df <- data.frame(
+  Normal = rnorm(S, mean = 0, sd = 2),
+  Gamma  = rgamma(S, shape = 5, rate = 0.5),
+  Beta   = rbeta(S, 2.5, 3.5)
+) |>
+  pivot_longer(everything(), names_to = "Distribution", values_to = "y")
+
+    
+(ggplot(df, aes(x = y, fill = Distribution)) +
+  geom_histogram(binwidth = 0.5, color = "white", alpha = 0.8) +
+  facet_wrap(~ Distribution, scales = "free"))
+(ggplot(df, aes(x = y, fill = Distribution)) +
+  geom_density(alpha = 0.8) + theme_minimal() +
+  facet_wrap(~ Distribution, scales = "free"))
+
+n <- 20
+p <- .35
+k <- 0:n
+
+pmf <- dbinom(k, size = n, prob = p)
+cdf <- pbinom(k, size = n, prob = p)
+df_binom <- data.frame ( k = k , PMF = pmf , CDF = cdf )
+ggplot(df_binom , aes(x = k , y = PMF ))
+library(tidyr)
+
+df_long <- pivot_longer(
+  df_binom,
+  cols = c(PMF, CDF),
+  names_to = "Type",
+  values_to = "value"
+)
+
+ggplot(df_long, aes(x = k, y = value)) +
+  geom_col(data = subset(df_long, Type == "PMF")) +
+  geom_point(data = subset(df_long, Type == "CDF")) +
+  geom_line(data = subset(df_long, Type == "CDF")) +
+  facet_wrap(~ Type, scales = "free_y")
+
+```
